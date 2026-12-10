@@ -10,7 +10,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from pgvector import Vector
 from pgvector.psycopg import register_vector
 from langchain_google_genai import ChatGoogleGenerativeAI
-
+from langchain.agents import create_agent
+from langchain_core.tools import tool
 
 
 from dotenv import load_dotenv
@@ -146,6 +147,9 @@ def answer(question: str, llm: ChatGoogleGenerativeAI):
 
 
 @tool
+def search_base(question: str):
+    """Search the knowledge base for relevant context."""
+    return get_context(question)
 
 def main():
 
@@ -163,6 +167,14 @@ def main():
         max_retries=1
     )
 
+    if "agent" in sys.argv:
+        agent=create_agent(
+            model=llm,
+            tools=[search_base],
+            system_prompt=SYSTEM_PROMPT + \
+                "Before answering user find addtitonal information via search_base"
+        )
+
     while True:
         question = input("What do you want to do? ")
 
@@ -172,7 +184,13 @@ def main():
                 print(f"ID: {id} | Distance: {distance:.4f}")
                 print(content)
                 print("--------------------")
+        if "agent" in sys.argv:
+            result=agent.invoke({"messages":[
+                {"role":"user","content":question}
+            ]})
 
+            print(result)
+            print(result["messages"][-1].text)
         # RAG chatbot mode
         else:
             print(answer(question, llm))
