@@ -1,7 +1,7 @@
 from app.ai.embedding import EmbeddingTaskType, embed
 from app.config import BASE_DIR
 from app.db.session import SessionLocal
-from app.repositories.chunks import add_chunk
+from app.repositories.chunks import add_chunks
 
 
 def main() -> None:
@@ -10,7 +10,7 @@ def main() -> None:
     vectors = embed(texts, EmbeddingTaskType.RETRIEVAL_DOCUMENT)
 
     with SessionLocal.begin() as db:
-        add_chunk(db, texts, vectors)
+        add_chunks(db, texts, vectors)
 
     print(f"Indexed documents: {len(texts)}")
 
